@@ -7,15 +7,50 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-// Servir archivos estáticos (HTML, CSS, JS) desde la carpeta "public"
+// Servir archivos estáticos
 app.use(express.static(path.join(__dirname, "public")));
 
 const rooms = {};
-const palabras = [
-    "Pizza", "Hospital", "Playa", "Escuela", "Avión", 
-    "Cine", "Restaurante", "Parque", "Cementerio", "Circo",
-    "Banco", "Hotel", "Supermercado", "Gimnasio", "Biblioteca"
-];
+
+// --- LISTAS DE CATEGORÍAS (30+ palabras cada una) ---
+const categorias = {
+    famosos: [
+        "Shakira", "Lionel Messi", "Cristiano Ronaldo", "Elon Musk", "Michael Jackson",
+        "Donald Trump", "Will Smith", "Tom Cruise", "Marilyn Monroe", "Bad Bunny",
+        "Taylor Swift", "Kylie Jenner", "Dwayne The Rock", "Leonardo DiCaprio", "Brad Pitt",
+        "Beyoncé", "Justin Bieber", "Eminem", "Bill Gates", "Mark Zuckerberg",
+        "Papa Francisco", "Reina Isabel II", "Harry Potter", "Batman", "Spiderman",
+        "Joker", "Darth Vader", "Bob Esponja", "Goku", "Mickey Mouse",
+        "Karol G", "Daddy Yankee", "Johnny Depp", "Angelina Jolie", "Rosalía"
+    ],
+    peliculas: [
+        "Titanic", "Avatar", "El Padrino", "Star Wars", "Jurassic Park",
+        "Avengers", "El Rey León", "Harry Potter", "Matrix", "Forrest Gump",
+        "Shrek", "Toy Story", "Frozen", "Coco", "Joker",
+        "Terminator", "Rocky", "Volver al Futuro", "Indiana Jones", "Piratas del Caribe",
+        "El Señor de los Anillos", "Rápido y Furioso", "Spiderman", "Batman", "Superman",
+        "Barbie", "Oppenheimer", "Intensamente", "Mi Villano Favorito", "Los Increíbles",
+        "Buscando a Nemo", "Cars", "Up", "Soul", "Gladiador"
+    ],
+    futbolistas: [
+        "Lionel Messi", "Cristiano Ronaldo", "Neymar", "Mbappé", "Haaland",
+        "Pelé", "Maradona", "Ronaldinho", "Zidane", "Beckham",
+        "Iniesta", "Xavi", "Sergio Ramos", "Piqué", "Luis Suárez",
+        "Lewandowski", "Modric", "Benzema", "Vinicius Jr", "Salah",
+        "Harry Kane", "De Bruyne", "Courtois", "Dibu Martínez", "Alexis Sánchez",
+        "Arturo Vidal", "Claudio Bravo", "James Rodríguez", "Keylor Navas", "Chicharito",
+        "Griezmann", "Dybala", "Julián Álvarez", "Kun Agüero", "Ibrahimovic"
+    ],
+    videojuegos: [
+        "Mario Bros", "Minecraft", "Fortnite", "GTA V", "Call of Duty",
+        "FIFA", "League of Legends", "Pokemon", "Zelda", "God of War",
+        "Among Us", "Clash Royale", "Free Fire", "Roblox", "Pacman",
+        "Tetris", "Sonic", "Street Fighter", "Mortal Kombat", "Resident Evil",
+        "The Last of Us", "Red Dead Redemption", "Cyberpunk", "Valorant", "Overwatch",
+        "Halo", "Gran Turismo", "Candy Crush", "Angry Birds", "Plantas vs Zombies",
+        "Rocket League", "Brawl Stars", "Genshin Impact", "Elden Ring", "Silent Hill"
+    ]
+};
 
 function generarCodigo() {
     return Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -52,17 +87,21 @@ io.on("connection", (socket) => {
 
         sala.players.push({ id: socket.id, nombre, role: null });
         socket.join(codigo);
-        // Notificamos a quien se une el código de la sala
         socket.emit("salaUnida", codigo);
         io.to(codigo).emit("jugadores", sala.players);
     });
 
-    socket.on("iniciarJuego", ({ codigo, impostores }) => {
+    socket.on("iniciarJuego", ({ codigo, impostores, categoria }) => {
         const sala = rooms[codigo];
         if (!sala) return;
         
         sala.started = true;
-        const palabra = palabras[Math.floor(Math.random() * palabras.length)];
+        
+        // 1. Seleccionar la lista según la categoría
+        const listaSeleccionada = categorias[categoria] || categorias['famosos'];
+        // 2. Elegir palabra al azar
+        const palabra = listaSeleccionada[Math.floor(Math.random() * listaSeleccionada.length)];
+
         // Mezclar jugadores
         const jugadores = [...sala.players].sort(() => Math.random() - 0.5);
 
@@ -77,7 +116,6 @@ io.on("connection", (socket) => {
             io.to(jugador.id).emit("rol", dataEnviar);
         });
         
-        // Avisar a todos que el juego inició para cambiar la pantalla
         io.to(codigo).emit("juegoIniciado");
     });
 
@@ -90,7 +128,6 @@ io.on("connection", (socket) => {
                 sala.players = sala.players.filter(p => p.id !== socket.id);
                 io.to(codigo).emit("jugadores", sala.players);
                 
-                // Si la sala se queda vacía, borrarla
                 if (sala.players.length === 0) {
                     delete rooms[codigo];
                 }

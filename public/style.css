@@ -32,7 +32,7 @@ h1 {
 }
 
 .pantalla {
-    display: none; /* Oculto por defecto */
+    display: none;
     animation: fadeIn 0.5s;
 }
 

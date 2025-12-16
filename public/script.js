@@ -31,7 +31,11 @@ function unirseSala() {
 
 function iniciarJuego() {
     const impostores = document.getElementById("cantidadImpostores").value;
-    socket.emit("iniciarJuego", { codigo: codigoActual, impostores });
+    // Capturamos la categoría seleccionada
+    const categoria = document.getElementById("categoriaSelect").value;
+    
+    // Enviamos código, cantidad de impostores y categoría
+    socket.emit("iniciarJuego", { codigo: codigoActual, impostores, categoria });
 }
 
 // --- EVENTOS DEL SOCKET ---
