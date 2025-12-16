@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🕵️‍♂️ Impostor Secreto</title>
+    <link rel="stylesheet" href="style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <h1>🕵️‍♂️ ¿QUIÉN ES EL IMPOSTOR?</h1>
+
+        <div id="pantalla-login" class="pantalla active">
+            <div class="card">
+                <input id="nombre" type="text" placeholder="Escribe tu Nickname" maxlength="10" />
+                
+                <div class="actions">
+                    <button class="btn-primary" onclick="crearSala()">🚀 Crear Sala</button>
+                    <div class="divider">O</div>
+                    <input id="codigoInput" type="text" placeholder="Código de Sala" style="text-transform:uppercase"/>
+                    <button class="btn-secondary" onclick="unirseSala()">🔗 Unirse</button>
+                </div>
+                <p id="error-msg" class="error"></p>
+            </div>
+        </div>
+
+        <div id="pantalla-lobby" class="pantalla">
+            <h2 id="codigoSalaDisplay">CÓDIGO: ----</h2>
+            <p>Esperando jugadores...</p>
+            
+            <ul id="listaJugadores" class="player-list"></ul>
+
+            <div id="controlesHost" style="display:none;">
+                <label>Número de Impostores:</label>
+                <select id="cantidadImpostores">
+                    <option value="1">1 Impostor</option>
+                    <option value="2">2 Impostores</option>
+                </select>
+                <button class="btn-start" onclick="iniciarJuego()">🎮 INICIAR PARTIDA</button>
+            </div>
+            <p id="esperandoHostMsg">Esperando al anfitrión...</p>
+        </div>
+
+        <div id="pantalla-juego" class="pantalla">
+            <div class="card-resultado">
+                <div id="icono-rol" class="icono-gigante">❓</div>
+                <h2 id="titulo-rol">TU ROL</h2>
+                <div id="secreto-box" class="secreto">
+                    ***
+                </div>
+                <p class="instruccion">Si eres impostor, miente.<br>Si no, descubre al mentiroso.</p>
+                <button class="btn-secondary" onclick="location.reload()">Salir / Jugar de nuevo</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
